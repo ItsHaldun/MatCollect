@@ -26,9 +26,11 @@ MatCollect/
 ├── Dockerfile
 ├── compose.yaml
 ├── pyproject.toml
+├── requirements.txt
+├── uv.lock
+├── zensical.toml
+├── LICENSE
 ├── README.md
-├── .github/
-│   └── workflows/
 ├── .streamlit/
 │   └── config.toml
 ├── assets/
@@ -38,9 +40,6 @@ MatCollect/
 │   ├── getting-started/
 │   ├── guides/
 │   └── reference/
-├── paper_figures/              # scripts and data for the paper figures
-│   ├── data/
-│   └── figures/
 ├── pages/
 │   ├── homepage.py
 │   ├── database_search.py
@@ -63,7 +62,8 @@ MatCollect/
             ├── stability_analysis/
             │   ├── energy_calibrator.py
             │   ├── e_above_hull_analyzer.py
-            │   └── pourbaix_analyzer.py
+            │   ├── pourbaix_analyzer.py
+            │   └── workers.py
             └── utils/
                 ├── misc.py
                 ├── modal_ase_viewer.py
@@ -121,7 +121,7 @@ Full documentation, including API reference for each core class and three worked
 
 Source files live in `docs_source/`. To rebuild after editing:
 
-\```bash
+```bash
 zensical build --clean
 \```
 
