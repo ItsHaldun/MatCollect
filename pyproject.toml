@@ -99,6 +99,10 @@ docstring-code-line-length = "dynamic"
 [tool.setuptools.packages.find]
 where = ["src"]
 
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
 [project]
 name = "MatCollect"
 version = "1.0.0"
@@ -107,7 +111,7 @@ dependencies = [
     "pandas==3.0.3",
     "numpy==2.5.0",
     "plotly==6.8.0",
-    "streamlit==1.58.0",
+    "streamlit==1.67.0",
     "streamlit-sortables==0.3.1",
     "pymatgen==2026.5.4",
     "ase==3.29.0",
@@ -124,6 +128,7 @@ dependencies = [
 dev = [
     "zensical==0.0.46",
     "podman-compose>=1.6.0",
+    "marimo==0.25.2",
 ]
 
 [project.scripts]
