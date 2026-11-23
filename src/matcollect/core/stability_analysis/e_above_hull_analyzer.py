@@ -104,6 +104,16 @@ class HullAnalyzer:
             A dictionary containing the materials for each chemistry system.
         hull_phase_diagrams : dict
             A dictionary containing the phase diagrams for each chemistry system.
+        phase_diagram_objects : dict
+            The pymatgen PhaseDiagram built for each chemistry system.
+
+        Notes
+        -----
+        The hull of a chemical system X contains all known phases whose elements are a
+        subset of X: the user's materials in X and in every lower-order sub-system present
+        in `materials_dict`, plus the terminal provider's entries for every subset of X
+        (including X itself). Use the calibration reference database as the terminal
+        provider so that all of these are on the same energy scale.
         """
         self.materials_dict = materials_dict
         self.terminal_energy_provider = self._resolve_terminal_energy_provider(
@@ -114,6 +124,7 @@ class HullAnalyzer:
 
         self.hull_materials = {}
         self.hull_phase_diagrams = {}
+        self.phase_diagram_objects = {}
 
     @staticmethod
     def _resolve_terminal_energy_provider(value: str) -> str:
@@ -142,7 +153,8 @@ class HullAnalyzer:
         """
         Analyze the materials in the given dictionary.
 
-        For each chemsys, it constructs a phase diagram and plots it.
+        For each chemsys, it constructs a phase diagram from its materials and all
+        competing phases (see `_competing_entries`) and plots it.
         It then updates the energy_above_hull values for each material
         and parses the material dictionary.
 
@@ -154,21 +166,10 @@ class HullAnalyzer:
         pd_entries = {}
         for chemsys, chemsys_materials in self.materials_dict.items():
             entries = self._build_pd_entries(chemsys_materials)
-
             list_of_elements = chemsys.split("-")
-            all_chemsys = []
-            for r in range(1, len(list_of_elements) + 1):
-                for combo in combinations(list_of_elements, r):
-                    all_chemsys.append(sorted(combo))  # noqa: PERF401
 
-            terminal_entries = []
-            for possible_chemsys in all_chemsys:
-                if possible_chemsys == list_of_elements:
-                    continue
-                possible_chemsys_str = "-".join(possible_chemsys)
-                terminal_entries.extend(self.terminal_entries.get(possible_chemsys_str, []))
-
-            phase_diagram = PhaseDiagram(entries + terminal_entries)
+            phase_diagram = PhaseDiagram(entries + self._competing_entries(chemsys))
+            self.phase_diagram_objects[chemsys] = phase_diagram
 
             if len(list_of_elements) <= 3:  # noqa: PLR2004
                 plotter = PDPlotter(phase_diagram, show_unstable=energy_visibility_threshold)
@@ -208,6 +209,27 @@ class HullAnalyzer:
                             attributes["energy_above_hull"] <= energy_threshold:
                         filtered_materials[chemsys][database][material_id] = entry
         return filtered_materials
+
+    def _competing_entries(self, chemsys: str) -> list:
+        """Collect every competing phase for the hull of `chemsys`.
+
+        The hull of a chemical system X is built from all known phases whose elements are a
+        subset of X: the reference (terminal provider) entries for every subset of X,
+        including X itself, plus the user's own materials for every lower-order sub-system
+        that is present in `materials_dict`. X's own user entries are added by the caller.
+
+        The user's sub-system entries only act as competing phases here; their own
+        energy above hull is computed when their chemical system is analyzed.
+        """
+        elements = chemsys.split("-")
+        competing = []
+        for r in range(1, len(elements) + 1):
+            for combo in combinations(elements, r):
+                sub_chemsys = "-".join(sorted(combo))
+                competing.extend(self.terminal_entries.get(sub_chemsys, []))
+                if r >= 2 and sub_chemsys != chemsys and sub_chemsys in self.materials_dict:  # noqa: PLR2004
+                    competing.extend(self._build_pd_entries(self.materials_dict[sub_chemsys]))
+        return competing
 
     def _build_pd_entries(self, chemsys_materials: dict) -> list:
         """Convert materials in a chemsys to PDEntry objects."""
