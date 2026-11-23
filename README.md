@@ -1,5 +1,7 @@
 # MatCollect
 
+[![Tests](https://github.com/ItsHaldun/MatCollect/actions/workflows/tests.yml/badge.svg)](https://github.com/ItsHaldun/MatCollect/actions/workflows/tests.yml)
+
 MatCollect is a Streamlit-based application for collecting, analyzing, and visualizing materials science data. It interfaces with materials databases via the OPTIMADE API and the Materials Project, providing a full pipeline from database query to a deduplicated, stability-filtered dataset.
 
 ## Features
@@ -114,6 +116,15 @@ podman compose up
 ```
 
 Then open your browser at `http://localhost:8501`.
+
+## Testing
+
+The unit tests in `tests/` use small synthetic structures with analytically known answers and run offline in about 10 seconds. They cover duplicate detection and selection priority, recovery of known per-element calibration offsets, energy above hull, and OPTIMADE attribute parsing.
+
+```bash
+uv sync --group test
+uv run pytest
+```
 
 ## Documentation
 

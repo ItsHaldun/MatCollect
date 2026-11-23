@@ -1,5 +1,6 @@
 """Duplicate remover for structured data."""
 
+import math
 from collections import defaultdict
 from concurrent.futures import ProcessPoolExecutor
 from itertools import combinations
@@ -272,7 +273,7 @@ class DuplicateRemover:
             def selection_key(idx: int, _structures: list=list_of_structures) -> tuple:
                 s = _structures[idx]
                 energy = s["json_entry"]["normalized_attributes"].get("formation_energy_per_atom")
-                if energy is None or not float("inf"):
+                if energy is None or not math.isfinite(energy):
                     energy = float("inf")
                 return (
                     db_rank.get(s["database"], len(db_rank)),  # priority database wins first
