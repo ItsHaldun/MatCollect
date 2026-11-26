@@ -82,25 +82,27 @@ MatCollect/
 
 ## Installation
 
-Clone the repository and install in editable mode:
+MatCollect uses [uv](https://docs.astral.sh/uv/) and a committed lockfile (`uv.lock`) that pins every dependency, including sub-dependencies, so all installations resolve to the same environment.
 
 ```bash
 git clone git@github.com:ItsHaldun/MatCollect.git
-cd matcollect
-pip install -e .
+cd MatCollect
+uv sync --locked
 ```
 
-If you want to use the build/deployment tools for documentation or containers, run the following:
+For the documentation and container tools, add the `dev` extra:
 ```bash
-pip install -e ".[dev]"
+uv sync --locked --extra dev
 ```
+
+A plain `pip install -e .` also works, but it only pins the direct dependencies and resolves the rest at install time.
 
 ## Usage
 
 ### Local
 
 ```bash
-matcollect
+uv run matcollect
 ```
 
 ### Docker
@@ -134,7 +136,11 @@ Source files live in `docs_source/`. To rebuild after editing:
 
 ```bash
 zensical build --clean
-\```
+```
+
+## Data and reproducibility
+
+The retrieved datasets and the code used to generate the figures in the paper are archived on Zenodo: https://doi.org/10.5281/zenodo.22232954. Exact dependency versions are fixed in `uv.lock`.
 
 ## Citation
 

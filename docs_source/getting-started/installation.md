@@ -8,19 +8,19 @@ Alternatively, you can use MatCollect without any installation at [matcollect.st
 
 - Python 3.13 or newer
 
-## Install with pip
+## Install with uv
 
-Clone the repository and install in editable mode:
+MatCollect uses [uv](https://docs.astral.sh/uv/) and a committed lockfile (`uv.lock`) that pins every dependency, including sub-dependencies, so all installations resolve to the same environment.
 
 ```bash
 git clone git@github.com:ergroup/MatCollect.git
-cd matcollect
-pip install -e .
+cd MatCollect
+uv sync --locked
 ```
 
-This installs MatCollect and all its dependencies, including PyMatGen, the OPTIMADE client, and the Materials Project API client.
+This installs MatCollect and all its dependencies, including PyMatGen, the OPTIMADE client, and the Materials Project API client. A plain `pip install -e .` also works, but it only pins the direct dependencies and resolves the rest at install time.
 
-Once installed, the `matcollect` command is available on your path. See the [Quickstart](quickstart.md) to launch the app.
+Launch the app with `uv run matcollect`. See the [Quickstart](quickstart.md) for details.
 
 ## Run with Docker
 
