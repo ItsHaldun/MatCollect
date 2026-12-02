@@ -192,4 +192,4 @@ Formation energy is resolved from provider-specific tags in the following order 
 - Alexandria: `_alexandria_formation_energy_per_atom`
 - OQMD: `_oqmd_delta_e`
 - odbx: `_odbx_formation_energy`
-- Materials Project: `_mp_stability` (GGA/GGA+U)
+- Materials Project: `_mp_stability` (GGA/GGA+U only; entries without a GGA/GGA+U value get `None` rather than an r2SCAN or mixed GGA/r2SCAN energy)

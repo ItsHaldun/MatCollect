@@ -87,9 +87,19 @@ Each figure shows the entry's stability across the pH-potential plane, with the 
 
 ## Aqueous energy corrections
 
-Pourbaix diagrams require formation free energies referenced to gaseous H₂ and O₂ at 298 K, not raw DFT energies at 0 K. `PourbaixAnalyzer` applies a correction of **0.318 eV per oxygen atom** to account for the entropy of gaseous O₂ at 298 K, which is absent from 0 K DFT calculations.
+Input formation energies are taken to be on the Materials Project thermo scale (MP2020 references). Materials Project Pourbaix entries use O and H references fitted to the experimental free energy of H₂O at 298 K (`MaterialsProjectAqueousCompatibility`). Each entry's energy is shifted onto these aqueous references by
 
-This value derives from the O₂ entropy (S(O₂) = 205.15 J/mol·K, giving 0.317 eV/atom O) and was cross-checked against Materials Project Pourbaix energies on the Ir-O system, where a least-squares fit yields 0.318 eV/atom O at negligible RMSE.
+$$
+\Delta E = n_\mathrm{O}\, c_\mathrm{O} + n_\mathrm{H}\, c_\mathrm{H} + E_\mathrm{hydrate}
+$$
+
+| Term | Description |
+|---|---|
+| $c_\mathrm{el}$ | Per-atom correction for O and H, $\mu_\mathrm{el}^\mathrm{MP2020} - \mu_\mathrm{el}^\mathrm{aqueous}$, from the elemental ground states of the Materials Project H-O system. Computed at runtime and printed during analysis |
+| $n_\mathrm{O}$, $n_\mathrm{H}$ | Number of O and H atoms in the entry |
+| $E_\mathrm{hydrate}$ | The `MP Aqueous hydrate` adjustment from `MaterialsProjectAqueousCompatibility`, applied to compounds containing both H and O |
+
+Other elements are not shifted. $c_\mathrm{O}$ comes out at about 0.318 eV/atom, consistent with a least-squares fit against Materials Project Pourbaix energies on the Ir-O system (0.318 eV/atom O, 0.000 eV/atom Ir).
 
 References:
 
