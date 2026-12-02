@@ -571,16 +571,11 @@ class OptimadeExtractor:
         formation_energy_per_atom = None
         for tag in self.important_tags["formation_energy_per_atom"]:
             if tag == "_mp_stability" and "materialsproject" in database:
-                if tag not in attributes or not attributes[tag]:
-                    continue
-                try:
-                    formation_energy_per_atom = float(
-                        attributes[tag]["gga_gga+u"]["formation_energy_per_atom"])
-                except KeyError:
-                    method_name = next(iter(attributes[tag].keys()))
-                    with contextlib.suppress(KeyError, TypeError, ValueError):
-                        formation_energy_per_atom = float(
-                            attributes[tag][method_name]["formation_energy_per_atom"])
+                # GGA/GGA+U only: never fall back to r2SCAN or mixed GGA/r2SCAN energies.
+                # Entries without a valid GGA/GGA+U value keep None and are skipped downstream.
+                gga = (attributes.get(tag) or {}).get("gga_gga+u") or {}
+                with contextlib.suppress(KeyError, TypeError, ValueError):
+                    formation_energy_per_atom = float(gga["formation_energy_per_atom"])
             else:
                 value = attributes.get(tag)
                 if value is not None:

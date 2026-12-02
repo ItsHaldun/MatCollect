@@ -754,6 +754,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="analyze">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#hull-construction" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Hull construction
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
         
           <li class="md-nav__item">
@@ -991,6 +1008,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="analyze">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#hull-construction" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Hull construction
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
         
           <li class="md-nav__item">
@@ -1121,7 +1155,7 @@
 <h2 id="constructor">Constructor<a class="headerlink" href="#constructor" title="Permanent link">&para;</a></h2>
 <div class="language-python highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="n">HullAnalyzer</span><span class="p">(</span>
 </span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>    <span class="n">materials_dict</span><span class="p">,</span>
-</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>    <span class="n">terminal_energy_provider</span><span class="o">=</span><span class="s2">&quot;mp&quot;</span>
+</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>    <span class="n">terminal_energy_provider</span><span class="o">=</span><span class="s2">"mp"</span>
 </span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="p">)</span>
 </span></code></pre></div>
 <table>
@@ -1198,6 +1232,11 @@
 <td><code>dict</code></td>
 <td>Phase diagram figures as JSON, keyed by chemical system. Set after <code>analyze()</code></td>
 </tr>
+<tr>
+<td><code>phase_diagram_objects</code></td>
+<td><code>dict</code></td>
+<td>pymatgen <code>PhaseDiagram</code> per chemical system. Set after <code>analyze()</code></td>
+</tr>
 </tbody>
 </table>
 <h2 id="methods">Methods<a class="headerlink" href="#methods" title="Permanent link">&para;</a></h2>
@@ -1207,7 +1246,7 @@
 <p>Runs the full energy above hull pipeline:</p>
 <ol>
 <li>Converts materials with a valid formation energy into phase diagram entries.</li>
-<li>Combines them with terminal reference entries for all proper sub-systems of the chemical system.</li>
+<li>Adds all competing phases (see <a href="#hull-construction">Hull construction</a>).</li>
 <li>Constructs a <code>PhaseDiagram</code> per chemical system.</li>
 <li>Computes energy above hull and formation energy per atom for each material.</li>
 <li>Renders a phase diagram plot for systems with three or fewer elements.</li>
@@ -1232,6 +1271,15 @@
 </table>
 <p>Returns a tuple of <code>(hull_materials, hull_phase_diagrams)</code>.</p>
 <p>The materials dictionary preserves the input nesting, with <code>energy_above_hull</code> and a recomputed <code>formation_energy_per_atom</code> added to each entry's <code>normalized_attributes</code>. Materials without a valid formation energy are excluded from the hull and do not appear in the output.</p>
+<h4 id="hull-construction">Hull construction<a class="headerlink" href="#hull-construction" title="Permanent link">&para;</a></h4>
+<p>The hull of a chemical system X contains every known phase whose elements are a subset of X:</p>
+<ul>
+<li>your materials in X,</li>
+<li>your materials in every lower-order sub-system of X that is also in <code>materials_dict</code> (e.g. your Ir-O and Ti-O materials in the Ir-Ti-O hull),</li>
+<li>the terminal provider's entries for every subset of X, including X itself.</li>
+</ul>
+<p>The edges of a higher-order diagram therefore match the lower-order hulls you analysed, and adding more chemical systems to a search can only add competing phases. Your sub-system materials act as competing phases only: their own <code>energy_above_hull</code> is computed when their chemical system is analysed. Reference entries appear in the plots but not in <code>hull_materials</code>.</p>
+<p>Use the calibration reference database as the terminal provider (the default in the app), so that your calibrated materials and the reference compounds are on the same energy scale.</p>
 <hr />
 <h3 id="filter_stable_materials"><code>filter_stable_materials</code><a class="headerlink" href="#filter_stable_materials" title="Permanent link">&para;</a></h3>
 <div class="language-python highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="n">filter_stable_materials</span><span class="p">(</span><span class="n">materials</span><span class="p">,</span> <span class="n">energy_threshold</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span>

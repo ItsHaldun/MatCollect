@@ -368,10 +368,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#install-with-pip" class="md-nav__link">
+  <a href="#install-with-uv" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Install with pip
+        Install with uv
       </span>
     </span>
   </a>
@@ -898,10 +898,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#install-with-pip" class="md-nav__link">
+  <a href="#install-with-uv" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Install with pip
+        Install with uv
       </span>
     </span>
   </a>
@@ -1022,14 +1022,14 @@
 <ul>
 <li>Python 3.13 or newer</li>
 </ul>
-<h2 id="install-with-pip">Install with pip<a class="headerlink" href="#install-with-pip" title="Permanent link">&para;</a></h2>
-<p>Clone the repository and install in editable mode:</p>
+<h2 id="install-with-uv">Install with uv<a class="headerlink" href="#install-with-uv" title="Permanent link">&para;</a></h2>
+<p>MatCollect uses <a href="https://docs.astral.sh/uv/">uv</a> and a committed lockfile (<code>uv.lock</code>) that pins every dependency, including sub-dependencies, so all installations resolve to the same environment.</p>
 <div class="language-bash highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>git<span class="w"> </span>clone<span class="w"> </span>git@github.com:ergroup/MatCollect.git
-</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nb">cd</span><span class="w"> </span>matcollect
-</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>pip<span class="w"> </span>install<span class="w"> </span>-e<span class="w"> </span>.
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nb">cd</span><span class="w"> </span>MatCollect
+</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>uv<span class="w"> </span>sync<span class="w"> </span>--locked
 </span></code></pre></div>
-<p>This installs MatCollect and all its dependencies, including PyMatGen, the OPTIMADE client, and the Materials Project API client.</p>
-<p>Once installed, the <code>matcollect</code> command is available on your path. See the <a href="../quickstart/">Quickstart</a> to launch the app.</p>
+<p>This installs MatCollect and all its dependencies, including PyMatGen, the OPTIMADE client, and the Materials Project API client. A plain <code>pip install -e .</code> also works, but it only pins the direct dependencies and resolves the rest at install time.</p>
+<p>Launch the app with <code>uv run matcollect</code>. See the <a href="../quickstart/">Quickstart</a> for details.</p>
 <h2 id="run-with-docker">Run with Docker<a class="headerlink" href="#run-with-docker" title="Permanent link">&para;</a></h2>
 <p>If you prefer not to manage a Python environment, the project ships with a Docker setup:</p>
 <div class="language-bash highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>docker<span class="w"> </span>compose<span class="w"> </span>up

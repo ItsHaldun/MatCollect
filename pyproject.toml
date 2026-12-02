@@ -69,6 +69,9 @@ unfixable = []
 # Allow underscore-prefixed unused variables
 dummy-variable-rgx = "^(_+|(_+[a-zA-Z0-9_]*[a-zA-Z0-9]+?))$"
 
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101", "D", "ANN", "PLR2004", "INP001", "SLF001", "ARG005", "CPY001"]
+
 [tool.ruff.lint.flake8-annotations]
 # Ignore return type for functions that return None
 suppress-none-returning = true
@@ -99,6 +102,10 @@ docstring-code-line-length = "dynamic"
 [tool.setuptools.packages.find]
 where = ["src"]
 
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
 [project]
 name = "MatCollect"
 version = "1.0.0"
@@ -107,14 +114,14 @@ dependencies = [
     "pandas==3.0.3",
     "numpy==2.5.0",
     "plotly==6.8.0",
-    "streamlit==1.58.0",
+    "streamlit==1.67.0",
     "streamlit-sortables==0.3.1",
     "pymatgen==2026.5.4",
     "ase==3.29.0",
     "py3Dmol==2.5.5",
     "mp_api==0.46.4",
     "mpcontribs-client==5.10.5",
-    "emmet-core==0.87.1",
+    "emmet-core==0.87.3",
     "python-dotenv==1.2.2",
     "optimade[http_client]==1.5.0",
     "kaleido==1.3.0",
@@ -124,7 +131,15 @@ dependencies = [
 dev = [
     "zensical==0.0.46",
     "podman-compose>=1.6.0",
+    "marimo==0.25.2",
 ]
 
 [project.scripts]
 matcollect = "matcollect:main"
+
+[dependency-groups]
+test = ["pytest>=8"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"

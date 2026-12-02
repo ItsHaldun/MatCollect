@@ -16,11 +16,17 @@
 #   - Singh et al., npj Materials Degradation 3, 15 (2019)
 """
 
+import copy
 from collections import defaultdict
 from concurrent.futures import ProcessPoolExecutor, as_completed
 
 from mp_api.client import MPRester
 from pymatgen.analysis.pourbaix_diagram import PourbaixDiagram, PourbaixEntry
+from pymatgen.core import Element
+from pymatgen.entries.compatibility import (
+    MaterialsProject2020Compatibility,
+    MaterialsProjectAqueousCompatibility,
+)
 from pymatgen.entries.computed_entries import ComputedEntry
 
 # Local Imports
@@ -142,26 +148,28 @@ class PourbaixAnalyzer:
             - Wang, Kingsbury et al., Sci. Rep. 11, 15496 (2021).
         """
         pourbaix_materials = defaultdict(lambda: defaultdict(dict))
-        aqueous_correction = self._compute_aqueous_correction()
+        corrections, aqueous_compat = self._compute_aqueous_correction()
 
         for chemsys, chemsys_dict in materials_dict.items():
             for database, database_dict in chemsys_dict.items():
                 for material_id, entry in database_dict.items():
                     attributes = entry["normalized_attributes"]
-                    # Ignorer si l'énergie de formation n'est pas disponible
+                    # Skip if the formation energy is not available
                     if ("formation_energy_per_atom" not in attributes
                         or attributes["formation_energy_per_atom"] is None):
                         pourbaix_entry = None
                     else:
-                        # Apply the aqueous correction (eV/atom O x N_O)
-                        # The correction scales with the number of oxygen atoms,
-                        # as it originates from the O₂ entropy at 298 K
-                        # (Persson et al., Phys. Rev. B 85, 235438, 2012)
+                        # Shift from MP thermo references to MP Pourbaix references
+                        # (per O and H atom), plus MP's water/hydrate term for
+                        # compounds containing both H and O.
                         computed_entry = convert_to_pymatgen_entry(attributes,
                                                                    material_id)
-                        # Store for later correction in _construct_pourbaix_diagrams
-                        n_oxygen = computed_entry.composition.get("O", 0)
-                        corrected_energy = computed_entry.energy + (aqueous_correction * n_oxygen)
+                        comp = computed_entry.composition
+                        shift = sum(c * comp.get(el, 0) for el, c in corrections.items())
+                        shift += sum(a.value
+                                     for a in aqueous_compat.get_adjustments(computed_entry)
+                                     if a.name == "MP Aqueous hydrate")
+                        corrected_energy = computed_entry.energy + shift
                         corrected_ce = ComputedEntry(
                             composition=computed_entry.composition,
                             energy=corrected_energy,
@@ -223,10 +231,8 @@ class PourbaixAnalyzer:
         """Construct Pourbaix diagrams with aqueous corrections.
         For each chemical system:
         1. Fetch Pourbaix entries from MP (already corrected)
-        2. Compute the aqueous correction from MP entries:
-        correction = uncorrected_energy_MP - formation_energy_MP
-        3. Apply this correction to our calibrated entries
-        4. Construct the diagram with all entries on the same energy scale
+        2. Construct the diagram for each composition. Our entries are put on the same
+        energy scale in _get_pourbaix_materials (see _compute_aqueous_correction).
         Reference: Persson et al., Phys. Rev. B 85, 235438 (2012).
         """
         pourbaix_diagrams = defaultdict(dict)
@@ -253,36 +259,44 @@ class PourbaixAnalyzer:
                               f"(likely QhullError)")
         return pourbaix_diagrams
 
-    def _compute_aqueous_correction(self) -> float:
-        """Return the aqueous correction per oxygen atom.
-        The aqueous correction originates from the entropy of gaseous O₂ at 298 K,
-        which is absent in DFT calculations at 0 K. This is a well-established
-        physical constant, not a fitted parameter:
-            S(O₂) = 205.15 J/(mol·K) at 298 K
-            TS = 298 × 205.15 = 61.13 kJ/mol = 0.634 eV per O₂ molecule
-            Per O atom: 0.634 / 2 = 0.317 eV/atom O
-        Validated on the Ir-O system: by comparing MP Pourbaix energies
-        (uncorrected_energy) with DFT formation energies for 5 compounds
-        (IrO₂ × 3, IrO₃ × 2), a least-squares fit yields:
-            α_O = 0.318 eV/atom O, α_Ir = 0.000 eV/atom Ir
-            RMSE = 0.0 meV
-        The correction is applied proportionally to the number of oxygen
-        atoms in the composition: correction = n_O × 0.318 eV.
+    def _compute_aqueous_correction(
+            self) -> tuple[dict[str, float], MaterialsProjectAqueousCompatibility]:
+        """Return the per-element aqueous corrections and the aqueous compatibility scheme.
+        Our formation energies are on the MP thermo scale (MP2020 references). MP Pourbaix
+        entries use different O and H references: MaterialsProjectAqueousCompatibility fits
+        the O₂ and H₂ energies to the experimental free energy of H₂O at 298 K. The
+        correction per element is the difference between the two references,
+            c_el = mu_el(MP2020) - mu_el(aqueous),
+        taken from the elemental ground states in the H-O system. Metals need no
+        correction (an earlier least-squares fit on Ir-O gave α_O = 0.318 eV/atom O and
+        α_Ir = 0.000 eV/atom Ir), so c_O should come out at about 0.318 eV/atom.
         References:
             - Persson et al., Phys. Rev. B 85, 235438 (2012): Pourbaix formalism
-            - Wang et al., Phys. Rev. B 73, 195107 (2006): O₂ correction
             - Wang, Kingsbury et al., Sci. Rep. 11, 15496 (2021): MP2020
-        Returns.
+
+        Returns
         -------
-        float
-            Aqueous correction in eV per oxygen atom (0.318 eV).
+        tuple[dict[str, float], MaterialsProjectAqueousCompatibility]
+            Corrections in eV per O and H atom, and the aqueous compatibility scheme
+            (used for the water/hydrate term of compounds containing H and O).
         """  # noqa: RUF002
-        # Physical constant: O₂ entropy at 298 K converted to eV/atom O
-        # S(O₂) = 205.15 J/(mol·K), TS/2 = 0.317 eV/atom O
-        # Value calibrated on Ir-O (least-squares fit): 0.318 eV/atom O
-        aqueous_correction_per_o_atom = 0.318
-        print(f"Aqueous correction: {aqueous_correction_per_o_atom:.3f} eV per O atom")
-        return aqueous_correction_per_o_atom
+        with MPRester(self.mp_api_key) as mpr:
+            raw = mpr.get_entries_in_chemsys(
+                ["H", "O"], compatible_only=False,
+                additional_criteria={"thermo_types": ["GGA_GGA+U"]})
+        solid_compat = MaterialsProject2020Compatibility()
+        aqueous_compat = MaterialsProjectAqueousCompatibility(solid_compat=solid_compat)
+        thermo = solid_compat.process_entries(copy.deepcopy(raw))
+        aqueous = aqueous_compat.process_entries(copy.deepcopy(raw))
+
+        def mu(entries: list, el: str) -> float:
+            return min(e.energy_per_atom for e in entries
+                       if e.composition.elements == [Element(el)])
+
+        corrections = {el: mu(thermo, el) - mu(aqueous, el) for el in ("O", "H")}
+        print("Aqueous corrections (eV/atom): "
+              + ", ".join(f"{el} {c:.3f}" for el, c in corrections.items()))
+        return corrections, aqueous_compat
 
     def _get_decomposition_energies(self, composition_groups: dict,
                                     ph: float, u: float) -> dict:

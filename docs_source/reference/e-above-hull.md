@@ -43,6 +43,7 @@ In both cases the provider may be temporarily down or rate-limited; retrying sho
 | `terminal_entries` | `dict` | Reference entries fetched from the active provider, keyed by sub-system |
 | `hull_materials` | `dict` | Materials with `energy_above_hull` populated. Set after `analyze()` |
 | `hull_phase_diagrams` | `dict` | Phase diagram figures as JSON, keyed by chemical system. Set after `analyze()` |
+| `phase_diagram_objects` | `dict` | pymatgen `PhaseDiagram` per chemical system. Set after `analyze()` |
 
 ## Methods
 
@@ -55,7 +56,7 @@ analyze(energy_visibility_threshold=1.0) -> tuple[dict, dict]
 Runs the full energy above hull pipeline:
 
 1. Converts materials with a valid formation energy into phase diagram entries.
-2. Combines them with terminal reference entries for all proper sub-systems of the chemical system.
+2. Adds all competing phases (see [Hull construction](#hull-construction)).
 3. Constructs a `PhaseDiagram` per chemical system.
 4. Computes energy above hull and formation energy per atom for each material.
 5. Renders a phase diagram plot for systems with three or fewer elements.
@@ -67,6 +68,18 @@ Runs the full energy above hull pipeline:
 Returns a tuple of `(hull_materials, hull_phase_diagrams)`.
 
 The materials dictionary preserves the input nesting, with `energy_above_hull` and a recomputed `formation_energy_per_atom` added to each entry's `normalized_attributes`. Materials without a valid formation energy are excluded from the hull and do not appear in the output.
+
+#### Hull construction
+
+The hull of a chemical system X contains every known phase whose elements are a subset of X:
+
+- your materials in X,
+- your materials in every lower-order sub-system of X that is also in `materials_dict` (e.g. your Ir-O and Ti-O materials in the Ir-Ti-O hull),
+- the terminal provider's entries for every subset of X, including X itself.
+
+The edges of a higher-order diagram therefore match the lower-order hulls you analysed, and adding more chemical systems to a search can only add competing phases. Your sub-system materials act as competing phases only: their own `energy_above_hull` is computed when their chemical system is analysed. Reference entries appear in the plots but not in `hull_materials`.
+
+Use the calibration reference database as the terminal provider (the default in the app), so that your calibrated materials and the reference compounds are on the same energy scale.
 
 ---
 
