@@ -15,11 +15,19 @@ Three analysis steps can be toggled on or off independently:
 
 ### Cross-database energy calibration
 
-When combining data from multiple providers, formation energies are not directly comparable because each database uses different DFT settings and elemental reference states. Calibration fits per-element energy offsets using structurally matched compounds found in the pre-deduplication data, then applies those offsets to bring all materials onto the same energy scale.
+When combining data from multiple providers, formation energies are not directly comparable. Each database applies its own energy corrections on top of the DFT energies (for example, anion corrections, +U corrections for transition-metal oxides, or fitted elemental reference energies), and uses its own DFT settings. Calibration fits per-element energy offsets using structurally matched compounds found in the pre-deduplication data, then applies those offsets to bring all materials onto the same energy scale.
 
 Select a **reference database** to calibrate against. Materials Project is selected by default if present. If only one database is in your dataset, calibration is skipped automatically.
 
 Calibration is strongly recommended before hull or Pourbaix analysis when your data spans multiple providers.
+
+!!! warning "When to be careful"
+    The offsets are one constant per element, so they cannot fully capture corrections that depend on the chemical environment. Treat calibrated energies with care, or switch calibration off, when:
+
+    - Your data mixes oxides and metals (or intermetallics) of an element that receives a +U correction, such as Fe, Co, Mn, Ni or V. The +U correction is applied to the oxide but not to the metal, so one offset per element cannot fit both.
+    - The calibration report shows an RMSE or condition-number warning. A high RMSE means the offsets do not explain the differences between databases; a high condition number means the matched compounds span too narrow a range of compositions to pin down each offset.
+
+    See the [EnergyCalibrator reference](../reference/energy-calibrator.md) for the full list of warnings and thresholds.
 
 ### Pourbaix analysis
 

@@ -36,8 +36,16 @@ def test_parse_composition_without_data_returns_none(extractor):
     ({"_oqmd_delta_e": "-1.5"}, "oqmd", -1.5),
     ({"_mp_stability": {"gga_gga+u": {"formation_energy_per_atom": -2.0}}},
      "materialsproject", -2.0),
+    # Only GGA/GGA+U is used: no fallback to r2SCAN or mixed energies
     ({"_mp_stability": {"r2scan": {"formation_energy_per_atom": -2.5}}},
-     "materialsproject", -2.5),
+     "materialsproject", None),
+    ({"_mp_stability": {"gga_gga+u_r2scan": {"formation_energy_per_atom": -2.5}}},
+     "materialsproject", None),
+    ({"_mp_stability": {"gga_gga+u": {"formation_energy_per_atom": None},
+                        "r2scan": {"formation_energy_per_atom": -2.5}}},
+     "materialsproject", None),
+    ({"_mp_stability": {"gga_gga+u": {}}}, "materialsproject", None),
+    ({"_mp_stability": None}, "materialsproject", None),
     ({"_mp_stability": {"gga_gga+u": {"formation_energy_per_atom": -2.0}}}, "oqmd", None),
     ({"_oqmd_delta_e": "not a number"}, "oqmd", None),
 ])
