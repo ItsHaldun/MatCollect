@@ -4,6 +4,8 @@
 
 MatCollect is a Streamlit-based application for collecting, analyzing, and visualizing materials science data. It interfaces with materials databases via the OPTIMADE API and the Materials Project, providing a full pipeline from database query to a deduplicated, stability-filtered dataset.
 
+The app can be used online at [matcollect.streamlit.app](https://matcollect.streamlit.app/). If it is asleep, click the button to wake it up; this can take a minute.
+
 ## Features
 
 - **Database Search** — query materials databases through OPTIMADE-compliant providers and the Materials Project API, with filtering by chemical system, element count, formation energy, and band gap
@@ -33,10 +35,13 @@ MatCollect/
 ├── zensical.toml
 ├── LICENSE
 ├── README.md
+├── .github/
+│   └── workflows/
 ├── .streamlit/
 │   └── config.toml
 ├── assets/
 │   └── images/
+├── docs/                       # built documentation site
 ├── docs_source/                # documentation source (Zensical markdown)
 │   ├── assets/
 │   ├── getting-started/
@@ -47,6 +52,7 @@ MatCollect/
 │   ├── database_search.py
 │   ├── duplicate_removal.py
 │   └── stability_analysis.py
+├── tests/
 └── src/
     └── matcollect/
         ├── components/
@@ -85,7 +91,7 @@ MatCollect/
 MatCollect uses [uv](https://docs.astral.sh/uv/) and a committed lockfile (`uv.lock`) that pins every dependency, including sub-dependencies, so all installations resolve to the same environment.
 
 ```bash
-git clone git@github.com:ItsHaldun/MatCollect.git
+git clone https://github.com/ergroup/MatCollect.git
 cd MatCollect
 uv sync --locked
 ```
@@ -130,7 +136,7 @@ uv run pytest
 
 ## Documentation
 
-Full documentation, including API reference for each core class and three worked case studies (solid-state battery cathodes, plasma-facing fusion materials, and low-iridium OER catalysts), is published at `docs/` and served via GitHub Pages.
+Full documentation, including API reference for each core class and three worked case studies (solid-state battery cathodes, plasma-facing fusion materials, and low-iridium OER catalysts), is available at https://ergroup.github.io/MatCollect/.
 
 Source files live in `docs_source/`. To rebuild after editing:
 
@@ -144,7 +150,7 @@ The retrieved datasets and the code used to generate the figures in the paper ar
 
 ## Citation
 
-<!-- TODO: add citation once the paper reference is final. -->
+The paper reference will be added once it is final. Until then, please cite the Zenodo archive: https://doi.org/10.5281/zenodo.22232954.
 
 ## License
 
