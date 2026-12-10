@@ -473,7 +473,8 @@ if st.session_state.stability_candidate_materials != {}:
                         st.warning(msg, icon="⚠️")
 
         if st.session_state.pourbaix_figures and pourbaix_toggle:
-            with st.expander("Pourbaix Analysis", expanded=False):
+            with st.expander("Pourbaix Analysis", expanded=False,
+                             key="pourbaix_expander", on_change="rerun"):
                 chemsys_col, database_col, material_id_col = st.columns(
                     3, vertical_alignment="center", gap="medium")
                 with chemsys_col:
@@ -497,7 +498,8 @@ if st.session_state.stability_candidate_materials != {}:
                 show_download_button(st.session_state.pourbaix_figures_zip, "pourbaix_figures.zip")
 
         if st.session_state.e_above_hull_figures and e_above_hull_toggle:
-            with st.expander("Energy Above Hull Analysis", expanded=False):
+            with st.expander("Energy Above Hull Analysis", expanded=False,
+                             key="e_above_hull_expander", on_change="rerun"):
                 e_above_hull_chemsys = st.selectbox("Select a chemical system:", list(
                     st.session_state.e_above_hull_figures.keys()), key="e_above_hull_select")
                 e_above_hull_fig = st.session_state.e_above_hull_figures[e_above_hull_chemsys]

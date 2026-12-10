@@ -163,6 +163,21 @@ class HullAnalyzer:
 
         :return: tuple[dict, dict]
         """
+
+        def stable_on_top(fig):
+            """Reorder traces: everything else, then stable markers, then point labels,
+            so stable markers are not hidden under above-hull markers.
+            """
+            def rank(t):
+                name = (t.name or "").lower()
+                if "label" in name:
+                    return 2
+                if name.startswith("stable"):
+                    return 1
+                return 0
+            fig.data = tuple(sorted(fig.data, key=rank))  # sorted() is stable: order within groups kept
+            return fig
+
         pd_entries = {}
         for chemsys, chemsys_materials in self.materials_dict.items():
             entries = self._build_pd_entries(chemsys_materials)
@@ -176,6 +191,7 @@ class HullAnalyzer:
                 fig = plotter.get_plot()
 
                 self._apply_figure_layout(fig, list_of_elements)
+                fig = stable_on_top(fig)
                 self.hull_phase_diagrams[chemsys] = fig.to_json()
 
             pd_entries[chemsys] = entries
