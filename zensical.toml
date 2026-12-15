@@ -229,7 +229,7 @@ toggle.name = "Switch to light mode"
 # ----------------------------------------------------------------------------
 [[project.extra.social]]
 icon = "fontawesome/brands/github"
-link = "https://github.com/user/repo"
+link = "https://github.com/ergroup/MatCollect"
 
 # ----------------------------------------------------------------------------
 # In this section you can configure the Markdown extensions that are used when

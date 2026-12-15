@@ -146,11 +146,11 @@ zensical build --clean
 
 ## Data and reproducibility
 
-The retrieved datasets and the code used to generate the figures in the paper are archived on Zenodo: https://doi.org/10.5281/zenodo.22232954. Exact dependency versions are fixed in `uv.lock`.
+The retrieved datasets and the code used to generate the figures in the paper are archived on Zenodo: https://doi.org/10.5281/zenodo.25239202. Exact dependency versions are fixed in `uv.lock`.
 
 ## Citation
 
-The paper reference will be added once it is final. Until then, please cite the Zenodo archive: https://doi.org/10.5281/zenodo.22232954.
+The paper reference will be added once it is final. Until then, please cite the Zenodo archive: https://doi.org/10.5281/zenodo.22232953.
 
 ## License
 

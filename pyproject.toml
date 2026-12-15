@@ -108,7 +108,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "MatCollect"
-version = "1.0.0"
+version = "1.1.0"
 requires-python = ">=3.13"
 dependencies = [
     "pandas==3.0.3",

@@ -60,6 +60,6 @@ You can also cite the specific software version used:
   title   = {MatCollect},
   year    = {2026},
   url      = {https://github.com/ergroup/MatCollect},
-  version = {1.0.0}
+  version = {1.1.0}
 }
 ```
